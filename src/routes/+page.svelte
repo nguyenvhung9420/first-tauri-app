@@ -1,8 +1,27 @@
 <script lang="ts">
+  type Property = {
+    name: String;
+    description: String;
+  }
+  type HungData = {
+    data: {
+      items: {
+        name: String;
+        description: String;
+        [key: string]: unknown;
+      }[];
+      // items: String;
+      [key: string]: unknown;
+    };
+    [key: string]: unknown;
+  };
+
   import { invoke } from "@tauri-apps/api/core";
 
   let name = $state("");
   let greetMsg = $state("");
+  
+  let datum = $state<HungData>({ data: { items: [] } });
 
   async function greet(event: Event) {
     event.preventDefault();
@@ -13,8 +32,9 @@
   async function getData(event: Event) {
     event.preventDefault();
     // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    // await invoke("fetch_hung_data");
-    greetMsg = await invoke("get_any_data");
+    datum = await invoke("fetch_hung_data");
+    greetMsg = "Found " + datum.data.items.length + " Properties";
+    greetMsg += " in the Hung Data";
   }
 </script>
 
@@ -40,6 +60,24 @@
   </form>
   <p>{greetMsg}</p>
   <button type="button" onclick={getData}>Fetch Data</button>
+
+
+
+  {#if datum.data.items && Array.isArray(datum.data.items)}
+    <ul>
+      {#each datum.data.items as item (item.name)}
+        <li style="margin: 1em 0; padding: 1em; border-radius: 8px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.08);">
+          <strong>{item.name}</strong>
+          <div>{item.description}</div>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
+
+
+
+
 </main>
 
 <style>
